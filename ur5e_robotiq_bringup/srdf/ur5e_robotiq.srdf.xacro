@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="ur5e_robotiq">
+  
+  <!-- Load base UR SRDF -->
+  <xacro:include filename="$(find ur_moveit_config)/srdf/ur.srdf.xacro" />
+  
+  <!-- Define the UR manipulator group (this comes from ur.srdf.xacro) -->
+  <xacro:ur_srdf name="ur5e" prefix="" />
+  
+  <!-- Define end-effector group for the gripper -->
+  <group name="gripper">
+    <link name="gripper_robotiq_hande_link" />
+    <link name="gripper_robotiq_hande_left_finger" />
+    <link name="gripper_robotiq_hande_right_finger" />
+    <joint name="gripper_robotiq_hande_left_finger_joint" />
+    <joint name="gripper_robotiq_hande_right_finger_joint" />
+  </group>
+  
+  <!-- Define gripper end-effector -->
+  <end_effector name="gripper" parent_link="tool0" group="gripper" parent_group="ur5e_manipulator" />
+  
+  <!-- Disable collision checking between arm and gripper -->
+  <disable_collisions link1="wrist_3_link" link2="gripper_robotiq_hande_link" reason="Adjacent" />
+  <disable_collisions link1="tool0" link2="gripper_robotiq_hande_link" reason="Adjacent" />
+  <disable_collisions link1="gripper_robotiq_hande_link" link2="gripper_robotiq_hande_left_finger" reason="Adjacent" />
+  <disable_collisions link1="gripper_robotiq_hande_link" link2="gripper_robotiq_hande_right_finger" reason="Adjacent" />
+  
+</robot>

@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="ur5e_robotiq">
+
+  <!-- ===== PARAMETERS ===== -->
+  <xacro:arg name="robot_ip" default="192.168.1.102"/>
+  <xacro:arg name="use_fake_hardware" default="false"/>
+  <xacro:arg name="fake_sensor_commands" default="false"/>
+  <xacro:arg name="gripper_use_fake_hardware" default="false"/>
+  <xacro:arg name="tty_port" default="/dev/ttyUSB0"/>
+  <xacro:arg name="frequency_hz" default="10"/>
+  
+  <!-- Joint limits -->
+  <xacro:arg name="joint_limit_params" default="$(find ur_description)/config/ur5e/joint_limits.yaml"/>
+  <xacro:arg name="kinematics_params" default="$(find ur_description)/config/ur5e/default_kinematics.yaml"/>
+  <xacro:arg name="physical_params" default="$(find ur_description)/config/ur5e/physical_parameters.yaml"/>
+  <xacro:arg name="visual_params" default="$(find ur_description)/config/ur5e/visual_parameters.yaml"/>
+
+  <!-- ===== WORLD LINK ===== -->
+  <link name="world"/>
+
+  <!-- ===== UR5e ARM ===== -->
+  <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
+  
+  <xacro:ur_robot
+    name="ur5e"
+    tf_prefix=""
+    parent="world"
+    joint_limits_parameters_file="$(arg joint_limit_params)"
+    kinematics_parameters_file="$(arg kinematics_params)"
+    physical_parameters_file="$(arg physical_params)"
+    visual_parameters_file="$(arg visual_params)"
+    use_fake_hardware="$(arg use_fake_hardware)"
+    fake_sensor_commands="$(arg fake_sensor_commands)"
+    sim_gazebo="false"
+    sim_ignition="false"
+    headless_mode="false"
+    robot_ip="$(arg robot_ip)"
+    script_filename="$(find ur_robot_driver)/resources/ros_control.urscript"
+    output_recipe_filename="$(find ur_robot_driver)/resources/rtde_output_recipe.txt"
+    input_recipe_filename="$(find ur_robot_driver)/resources/rtde_input_recipe.txt"
+    reverse_ip=""
+    script_command_port="50004"
+    reverse_port="50001"
+    script_sender_port="50002"
+    trajectory_port="50003"
+    >
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:ur_robot>
+
+  <!-- Explicit connection if missing from UR macro -->
+  <joint name="wrist_3_to_flange" type="fixed">
+    <parent link="wrist_3_link"/>
+    <child link="flange"/>
+    <origin xyz="0 0 0" rpy="0 0 1.570796327"/>
+  </joint>
+
+  <!-- <link name="flange"/> -->
+
+  <joint name="flange_to_tool0" type="fixed">
+    <parent link="flange"/>
+    <child link="tool0"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- <link name="tool0"/> -->
+
+  <!-- ===== ROBOTIQ HAND-E GRIPPER ===== -->
+  <!-- Include the gripper macro definition (not the full urdf) -->
+  <xacro:include filename="$(find robotiq_hande_description)/urdf/robotiq_hande_gripper.xacro"/>
+  
+  <!-- Instantiate the gripper attached to UR's tool0 -->
+  <xacro:robotiq_hande_gripper
+    name="robotiq_hande_gripper"
+    prefix="gripper_"
+    parent="tool0"
+    grip_pos_min="0"
+    grip_pos_max="0.025"
+    tty_port="$(arg tty_port)"
+    baudrate="115200"
+    parity="N"
+    data_bits="8"
+    stop_bit="1"
+    slave_id="9"
+    frequency_hz="$(arg frequency_hz)"
+    create_socat_tty="false"
+    socat_ip_address="192.168.100.10"
+    socat_port="54321"
+    use_fake_hardware="$(arg gripper_use_fake_hardware)"
+    />
+
+</robot>
